@@ -1,0 +1,227 @@
+# golangci-lint configuration
+# https://golangci-lint.run/usage/configuration/
+
+version: 2
+
+run:
+  timeout: 2m
+  issues-exit-code: 1
+  tests: true
+  modules-download-mode: readonly
+  allow-parallel-runners: true
+
+output:
+  format: colored-line-number
+  print-issued-lines: true
+  print-linter-name: true
+  uniq-by-line: true
+  sort-results: true
+
+linters:
+  disable-all: true
+  enable:
+    # Enabled by Default
+    - errcheck # Check for unchecked errors
+    - govet # Vet examines Go source code
+    - ineffassign # Detect ineffectual assignments
+    - staticcheck # Advanced Go linter (includes gosimple)
+    - unused # Check for unused constants, variables, functions and types
+
+    # Additional Important Linters
+    - bodyclose # Check whether HTTP response body is closed
+    - contextcheck # Check for unintended context propagation issues
+    - copyloopvar # Check for pointers to loop variables
+    - dupl # Detect code duplication
+    - durationcheck # Check for time.Duration operations
+    - errname # Check error naming conventions
+    - errorlint # Find code that will cause problems with wrapped errors
+    - exhaustive # Check exhaustiveness of enum switch statements
+    - gochecknoinits # Check for init functions
+    - gocognit # Cognitive complexity checker
+    - goconst # Repeated strings that could be constants
+    - gocritic # The most opinionated linter
+    - gocyclo # Cyclomatic complexity
+    - godot # Check if comments end in a period
+    - goprintffuncname # Printf-like function naming
+    - gosec # Security problems
+    - lll # Line length
+    - makezero # Check for slices with non-zero initial length
+    - misspell # Spelling errors
+    - nakedret # Naked returns
+    - nestif # Nested if statements
+    - nilerr # Nil error checks
+    - nilnil # Check nil interface return
+    - noctx # HTTP requests without context
+    - nolintlint # Ill-formed nolint directives
+    - prealloc # Preallocate slices
+    - predeclared # Find code that shadows predeclared identifiers
+    - revive # Golint replacement
+    - unconvert # Unnecessary type conversions
+    - unparam # Unused function parameters
+    - whitespace # Whitespace detection
+
+linters-settings:
+  errcheck:
+    check-type-assertions: true
+    check-blank: true
+    exclude-functions:
+      - io/ioutil.ReadFile
+      - io.Copy(*bytes.Buffer)
+      - io.Copy(os.Stdout)
+
+  govet:
+    enable-all: true
+    disable:
+      - shadow
+      - fieldalignment # Too noisy for now
+
+  gocyclo:
+    min-complexity: 15
+
+  gocognit:
+    min-complexity: 20
+
+  dupl:
+    threshold: 100
+
+  goconst:
+    min-len: 3
+    min-occurrences: 3
+    ignore-tests: true
+
+  mnd:
+    checks:
+      - argument
+      - case
+      - condition
+      - operation
+      - return
+      - assign
+    ignored-numbers:
+      - "0"
+      - "1"
+      - "2"
+      - "10"
+      - "100"
+      - "1000"
+    ignored-functions:
+      - "time.Sleep"
+      - "context.WithTimeout"
+      - "context.WithDeadline"
+
+  lll:
+    line-length: 120
+    tab-width: 4
+
+  misspell:
+    locale: US
+    ignore-words:
+      - polymarket
+      - clob
+
+  gocritic:
+    enabled-tags:
+      - diagnostic
+      - style
+      - performance
+      - experimental
+      - opinionated
+    disabled-checks:
+      - whyNoLint # We use nolint directives
+      - unnamedResult # Named results are optional
+
+  revive:
+    rules:
+      - name: blank-imports
+      - name: context-as-argument
+      - name: context-keys-type
+      - name: dot-imports
+      - name: error-return
+      - name: error-strings
+      - name: error-naming
+      - name: exported
+      - name: if-return
+      - name: increment-decrement
+      - name: var-naming
+      - name: var-declaration
+      - name: package-comments
+      - name: range
+      - name: receiver-naming
+      - name: time-naming
+      - name: unexported-return
+      - name: indent-error-flow
+      - name: errorf
+      - name: empty-block
+      - name: superfluous-else
+      - name: unused-parameter
+      - name: unreachable-code
+      - name: redefines-builtin-id
+
+  stylecheck:
+    checks:
+      ["all", "-ST1000", "-ST1003", "-ST1016", "-ST1020", "-ST1021", "-ST1022"]
+
+  gosec:
+    excludes:
+      - G404 # Use of weak random number generator (math/rand)
+    config:
+      G306: "0644" # Expect WriteFile with 0644 perms
+
+  nolintlint:
+    allow-unused: false
+    allow-no-explanation: []
+    require-explanation: true
+    require-specific: true
+
+  nestif:
+    min-complexity: 5
+
+  nakedret:
+    max-func-lines: 30
+
+  prealloc:
+    simple: true
+    range-loops: true
+    for-loops: false
+
+issues:
+  exclude-use-default: false
+  exclude-rules:
+    # Exclude some linters from running on tests files
+    - path: _test\.go
+      linters:
+        - gocyclo
+        - errcheck
+        - dupl
+        - gosec
+        - goconst
+        - gocognit
+
+    # Exclude some linters from running on example files
+    - path: examples/
+      linters:
+        - errcheck
+        - gosec
+
+    # Exclude some linters for generated files
+    - path: '(.+)_gen\.go'
+      linters:
+        - lll
+        - dupl
+        - gocyclo
+        - gocognit
+
+    # Allow init functions in main packages
+    - path: cmd/
+      linters:
+        - gochecknoinits
+
+    # Long lines in comments are fine
+    - linters:
+        - lll
+      source: "^//go:"
+
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  new: false
+  fix: false
